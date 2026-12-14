@@ -1,36 +1,159 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BOLA / IDOR Protection Using Next.js and JWT
 
-## Getting Started
+## Datheon Application Security & API Pentesting Internship – Task 2
 
-First, run the development server:
+### Project Overview
+
+This project demonstrates how to identify and remediate Broken Object Level Authorization (BOLA), also known as Insecure Direct Object Reference (IDOR), in a Next.js API.
+
+The application uses JWT-based authentication and resource ownership validation to prevent unauthorized users from accessing another user's student records.
+
+This is an educational security lab using synthetic student data and an in-memory mock data store.
+
+### Objectives
+
+- Understand BOLA/IDOR vulnerabilities in REST APIs.
+- Implement JWT-based authentication.
+- Validate resource ownership before returning sensitive information.
+- Prevent unauthorized cross-user access.
+- Test API security using automated integration-style tests.
+
+### Technology Stack
+
+- Next.js 16
+- TypeScript
+- Node.js
+- JSON Web Tokens (JWT)
+- jose
+- Vitest
+- dotenv
+
+### Security Implementation
+
+The API endpoint is:
+
+`GET /api/students/{id}`
+
+The endpoint follows these security checks:
+
+1. Checks whether an Authorization Bearer token is provided.
+2. Verifies the JWT signature and expiration.
+3. Extracts the authenticated user's identity from the JWT subject (`sub`).
+4. Retrieves the requested student record.
+5. Checks whether the authenticated user owns that record.
+6. Returns student information only after successful authorization.
+
+### HTTP Response Codes
+
+| Scenario | HTTP Status |
+|---|---:|
+| Missing authentication token | 401 Unauthorized |
+| Invalid JWT | 401 Unauthorized |
+| Expired JWT | 401 Unauthorized |
+| JWT without user identity | 401 Unauthorized |
+| Authorized owner accessing own record | 200 OK |
+| User accessing another user's record | 403 Forbidden |
+| Nonexistent student record | 404 Not Found |
+
+### Automated Security Testing
+
+The project includes eight automated tests:
+
+1. Reject requests without authentication.
+2. Reject invalid JWT tokens.
+3. Reject expired JWT tokens.
+4. Reject JWT tokens without a user identity.
+5. Allow User A to access their own record.
+6. Block User A from accessing User B's record.
+7. Allow User B to access their own record.
+8. Return 404 for nonexistent student records.
+
+Run the test suite:
+
+```bash
+npm test
+```
+
+**Latest test result: 8 tests passed.**
+
+### Project Setup
+
+**1. Clone the repository**
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd datheon-task2-bola
+```
+
+**2. Install dependencies**
+
+```bash
+npm install
+```
+
+**3. Configure the JWT secret**
+
+Create a `.env.local` file in the project root:
+
+```env
+JWT_SECRET=YOUR_RANDOM_SECRET_VALUE
+```
+
+Use your own strong random secret. Never commit `.env.local` or share your secret publicly.
+
+**4. Start the development server**
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The application will be available at:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`http://localhost:3000`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**5. Run automated tests**
 
-## Learn More
+```bash
+npm test
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+datheon-task2-bola/
+│
+├── app/
+│   └── api/
+│       └── students/
+│           └── [id]/
+│               └── route.ts
+│
+├── tests/
+│   ├── api.test.ts
+│   └── setup.ts
+│
+├── .env.local
+├── vitest.config.ts
+├── package.json
+└── README.md
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Security Limitations
 
-## Deploy on Vercel
+This project is an educational proof of concept.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Student records are synthetic and stored in memory.
+- JWTs are generated locally for automated tests; a complete user login and token-issuing workflow is not implemented.
+- The data store is not connected to a production database.
+- A production implementation should use a persistent database and enforce ownership in the database query itself, filtering by both resource ID and authenticated owner ID.
+- Production deployments also require secure secret management, appropriate token lifecycle controls, and additional security testing.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Expected Security Outcome
+
+An authenticated user can access only the student records they own. Requests attempting to access another user's records are rejected with HTTP 403.
+
+The implementation demonstrates a practical authorization control against BOLA/IDOR attacks.
+
+### Disclaimer
+
+This project was developed for educational purposes as part of the Datheon Application Security & API Pentesting Internship. All testing uses locally controlled resources and synthetic data.
