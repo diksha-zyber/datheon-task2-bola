@@ -64,26 +64,21 @@ export async function GET(
     );
   }
 
-  // 3. Read the requested student ID
+  // 3. Retrieve the requested student and verify ownership together
   const { id } = await context.params;
-  const student = students[id as keyof typeof students];
+
+  const student = Object.values(students).find(
+    (record) => String(record.id) === id && record.ownerId === currentUser
+  );
 
   if (!student) {
     return NextResponse.json(
-      { error: "Student not found" },
+      { error: "Student not found or access denied" },
       { status: 404 }
     );
   }
 
-  // 4. Verify resource ownership
-  if (student.ownerId !== currentUser) {
-    return NextResponse.json(
-      { error: "Access denied: You do not own this student record" },
-      { status: 403 }
-    );
-  }
-
-  // 5. Return only authorized student information
+  // 4. Return only authorized student information
   return NextResponse.json({
     message: "Access granted",
     student: {
