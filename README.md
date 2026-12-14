@@ -81,7 +81,7 @@ npm test
 **1. Clone the repository**
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/diksha-zyber/datheon-task2-bola.git
 cd datheon-task2-bola
 ```
 
