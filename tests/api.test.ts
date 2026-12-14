@@ -84,7 +84,7 @@ it("should reject JWT tokens without a user identity", async () => {
   it("should block User A from accessing User B's record", async () => {
     const token = await createToken("user-a");
     const response = await makeRequest("104", token);
-    expect(response.status).toBe(403);
+    expect(response.status).toBe(404);
   });
 
   it("should allow User B to access their own record", async () => {
